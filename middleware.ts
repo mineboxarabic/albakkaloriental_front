@@ -41,8 +41,61 @@ function isPublicProPath(pathname: string): boolean {
   return false;
 }
 
+// The wholesale portal also answers on its own host (pro.lebakkaloriental.fr) once
+// the retail shop moves elsewhere. On that host only the portal and the account
+// pages that emails link to are served; everything else goes to the portal home,
+// and nothing is indexed by search engines.
+function isProHost(req: NextRequest): boolean {
+  const raw = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? req.nextUrl.host;
+  return raw.split(",")[0].trim().toLowerCase().startsWith("pro.");
+}
+
+const PRO_HOST_SHARED_PATHS = [
+  "/forgot-password",
+  "/reset-password",
+  "/set-password",
+  "/verify-email",
+  "/verify-pending",
+  "/register/entreprise",
+  "/contact",
+  "/cgv",
+  "/confidentialite",
+  "/mentions-legales",
+];
+
+function isProPath(pathname: string): boolean {
+  return pathname === "/pro" || pathname.startsWith("/pro/");
+}
+
+function proHostServes(pathname: string): boolean {
+  if (isProPath(pathname) || pathname.startsWith("/api/")) return true;
+  return PRO_HOST_SHARED_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export async function middleware(req: NextRequest) {
+  const proHost = isProHost(req);
+  const finish = (res: NextResponse) => {
+    if (proHost) res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  };
+  return finish(await route(req, proHost));
+}
+
+async function route(req: NextRequest, proHost: boolean): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
+
+  if (proHost && !proHostServes(pathname)) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/pro";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  // Outside /pro the rest of the site is untouched.
+  if (!isProPath(pathname)) {
+    return NextResponse.next();
+  }
+
   const token = req.cookies.get(PRO_COOKIE)?.value;
   const session = token ? await readProSession(token) : null;
 
@@ -76,5 +129,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/pro/:path*"],
+  // Every page (the pro host decides what it serves), but not build assets or files.
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|icon\\.png|.*\\.[a-zA-Z0-9]+$).*)"],
 };
