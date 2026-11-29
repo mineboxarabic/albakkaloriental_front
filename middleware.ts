@@ -63,6 +63,12 @@ const PRO_HOST_SHARED_PATHS = [
   "/mentions-legales",
 ];
 
+// The retail shop's address, for the "Espace particulier" button on the pro host.
+const RETAIL_SITE_URL = process.env.RETAIL_SITE_URL || "https://lebakkaloriental.fr";
+
+// Retail sign-in pages: on the pro host they lead to the retail shop itself.
+const PRO_HOST_RETAIL_SIGN_IN = ["/login", "/register"];
+
 function isProPath(pathname: string): boolean {
   return pathname === "/pro" || pathname.startsWith("/pro/");
 }
@@ -83,6 +89,10 @@ export async function middleware(req: NextRequest) {
 
 async function route(req: NextRequest, proHost: boolean): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
+
+  if (proHost && PRO_HOST_RETAIL_SIGN_IN.includes(pathname)) {
+    return NextResponse.redirect(new URL("/", RETAIL_SITE_URL));
+  }
 
   if (proHost && !proHostServes(pathname)) {
     const url = req.nextUrl.clone();

@@ -69,9 +69,16 @@ describe("pro host (pro.lebakkaloriental.fr)", () => {
   };
 
   it("sends the home page and retail pages to the pro portal", async () => {
-    for (const path of ["/", "/products", "/cart", "/account", "/livraison", "/login"]) {
+    for (const path of ["/", "/products", "/cart", "/account", "/livraison"]) {
       const res = await middleware(onPro(path));
       expect(redirectPath(res)).toBe("/pro");
+    }
+  });
+
+  it("sends the retail sign-in buttons to the retail shop", async () => {
+    for (const path of ["/login", "/register"]) {
+      const res = await middleware(onPro(path));
+      expect(res.headers.get("location")).toBe("https://lebakkaloriental.fr/");
     }
   });
 
