@@ -59,3 +59,47 @@ describe("pro middleware", () => {
     expect(redirectPath(res)).toBeNull();
   });
 });
+
+describe("pro host (pro.lebakkaloriental.fr)", () => {
+  const PRO = "https://pro.lebakkaloriental.fr";
+  const onPro = (path: string, session?: string) => {
+    const req = new NextRequest(new URL(path, PRO));
+    if (session) req.cookies.set("b2b_session", session);
+    return req;
+  };
+
+  it("sends the home page and retail pages to the pro portal", async () => {
+    for (const path of ["/", "/products", "/cart", "/account", "/livraison", "/login"]) {
+      const res = await middleware(onPro(path));
+      expect(redirectPath(res)).toBe("/pro");
+    }
+  });
+
+  it("keeps the account pages that emails link to", async () => {
+    for (const path of ["/set-password?token=abc", "/reset-password?token=abc", "/verify-email?token=abc", "/forgot-password?role=pro", "/register/entreprise"]) {
+      const res = await middleware(onPro(path));
+      expect(redirectPath(res)).toBeNull();
+    }
+  });
+
+  it("still applies the portal rules under /pro", async () => {
+    expect(redirectPath(await middleware(onPro("/pro/products")))).toBeNull();
+    expect(redirectPath(await middleware(onPro("/pro/orders")))).toBe("/pro/login?next=%2Fpro%2Forders");
+    expect(redirectPath(await middleware(onPro("/pro/orders", await token())))).toBeNull();
+  });
+
+  it("asks search engines not to index anything on the pro host", async () => {
+    for (const path of ["/", "/pro", "/pro/products", "/set-password"]) {
+      const res = await middleware(onPro(path));
+      expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    }
+  });
+
+  it("leaves the main site untouched", async () => {
+    for (const path of ["/", "/products", "/cart", "/set-password"]) {
+      const res = await middleware(request(path));
+      expect(redirectPath(res)).toBeNull();
+      expect(res.headers.get("x-robots-tag")).toBeNull();
+    }
+  });
+});
