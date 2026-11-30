@@ -42,8 +42,10 @@ const CATALOGUE_SUBMENU = [
 
 export function ProSiteHeader({
   authenticated = true,
+  canActAsCustomer = false,
 }: {
   authenticated?: boolean;
+  canActAsCustomer?: boolean;
 }) {
   const { t } = useLanguage();
   const pathname = usePathname();
@@ -170,6 +172,9 @@ export function ProSiteHeader({
           </nav>
 
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
+            {canActAsCustomer && <Link href="/pro/act-as-customer" className="flex min-h-10 items-center gap-2 rounded-sm px-2 text-sm font-semibold text-white hover:bg-white/10" aria-label={t('Agir en tant que client')}>
+              <User className="h-4 w-4 shrink-0" /><span className="hidden xl:inline">{t('Agir en tant que client')}</span>
+            </Link>}
             <Link
               href="/"
               className="hidden h-10 items-center gap-2 rounded-sm px-2.5 text-[12px] font-semibold tracking-wide transition hover:bg-white/10 sm:px-3 lg:flex"
@@ -281,6 +286,7 @@ export function ProSiteHeader({
           </div>
 
           <nav className="flex-1 overflow-y-auto px-3 py-4">
+            {canActAsCustomer && <Link href="/pro/act-as-customer" onClick={closeMenu} className="mb-3 flex items-center gap-2 rounded-sm px-3 py-3 text-sm font-semibold text-white hover:bg-white/10"><User className="h-4 w-4" />{t('Agir en tant que client')}</Link>}
             <div className="grid gap-0.5">
               {/* Catalogue + sub-links */}
               <Link

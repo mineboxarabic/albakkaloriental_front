@@ -12,6 +12,7 @@ import { jwtVerify, type JWTPayload } from "jose";
  */
 export const RETAIL_COOKIE = "b2c_session";
 export const PRO_COOKIE = "b2b_session";
+export const PRO_ADMIN_COOKIE = 'b2b_admin_session';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days (matches back-end JWT expiry)
 
 export type RetailSession = {
@@ -28,6 +29,7 @@ export type ProSession = {
   customerId: string | null;
   email: string;
   name: string;
+  assistanceUserId?: string;
 };
 
 function getSharedSecret(): Uint8Array {
@@ -57,6 +59,7 @@ function toProSession(payload: JWTPayload): ProSession | null {
     type: "pro",
     userId: sub,
     customerId: typeof payload.customerId === "string" ? payload.customerId : null,
+    ...(typeof payload.assistanceUserId === 'string' ? { assistanceUserId: payload.assistanceUserId } : {}),
     email: payload.email,
     name: typeof payload.name === "string" ? payload.name : "",
   };
@@ -103,7 +106,9 @@ export const storeRetailToken = async (token: string) => {
   await writeCookie(RETAIL_COOKIE, token, SESSION_MAX_AGE);
 };
 export const storeProToken = async (token: string) => {
-  if (!token || !(await verify(token, toProSession))) throw new Error("Invalid professional session or mismatched AUTH_SECRET.");
+  const session = token ? await verify(token, toProSession) : null;
+  if (!session) throw new Error("Invalid professional session or mismatched AUTH_SECRET.");
+  if (!session.assistanceUserId) await writeCookie(PRO_ADMIN_COOKIE, '', 0);
   await writeCookie(PRO_COOKIE, token, SESSION_MAX_AGE);
 };
 
@@ -111,6 +116,7 @@ export const clearRetailSession = () => writeCookie(RETAIL_COOKIE, "", 0);
 export const clearProSession = () => writeCookie(PRO_COOKIE, "", 0);
 
 export async function clearAllPortalSessions(): Promise<void> {
+  await writeCookie(PRO_ADMIN_COOKIE, '', 0);
   await clearRetailSession();
   await clearProSession();
 }
