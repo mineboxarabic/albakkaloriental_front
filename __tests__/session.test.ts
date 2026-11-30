@@ -31,7 +31,8 @@ afterEach(() => vi.unstubAllEnvs());
 describe("portal sessions", () => {
   it("website logout expires both portal cookies so neither can retain admin access", async () => {
     await clearAllPortalSessions();
-    expect(setCookie).toHaveBeenCalledTimes(2);
+    expect(setCookie).toHaveBeenCalledTimes(3);
+    expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ name: 'b2b_admin_session', value: '', maxAge: 0, httpOnly: true }));
     expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ name: 'b2c_session', value: '', maxAge: 0, httpOnly: true }));
     expect(setCookie).toHaveBeenCalledWith(expect.objectContaining({ name: 'b2b_session', value: '', maxAge: 0, httpOnly: true }));
   });

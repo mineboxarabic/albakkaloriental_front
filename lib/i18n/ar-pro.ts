@@ -1,5 +1,19 @@
 /** Professional (B2B) portal: login, quote cart, orders, invoices, account. */
 export const AR_PRO: Record<string, string> = {
+  "Agir en tant que client": "الدخول باسم عميل",
+  "Mode client": "وضع العميل",
+  "Vous agissez pour": "أنت تعمل باسم",
+  "Changer de client": "تغيير العميل",
+  "Revenir à mon compte": "العودة إلى حسابي",
+  "Sélectionnez un compte professionnel pour retrouver son catalogue, ses prix et ses commandes.": "اختر حساب عميل مهني لعرض كتالوجه وأسعاره وطلباته.",
+  "Vous utiliserez le panier du client. Les commandes resteront attribuées à votre compte administrateur.": "ستستخدم سلة العميل. ستبقى الطلبات مسجّلة باسمك بصفتك المسؤول الذي أنشأها.",
+  "Rechercher par société, nom ou e-mail": "البحث باسم الشركة أو الشخص أو البريد الإلكتروني",
+  "Accès impossible. Vérifiez votre connexion administrateur et réessayez.": "تعذر الدخول. تحقق من تسجيل دخولك كمسؤول وحاول مجدداً.",
+  "Ouvrir le portail client": "فتح بوابة العميل",
+  "Aucun compte professionnel disponible.": "لا توجد حسابات مهنية متاحة.",
+  "Seuls les comptes actifs et vérifiés sont proposés. Affichage limité à 50 résultats : affinez la recherche si nécessaire.": "تظهر فقط الحسابات النشطة والمؤكدة. تعرض القائمة 50 نتيجة كحد أقصى؛ حدّد البحث إذا لزم الأمر.",
+  "Action indisponible en mode client.": "هذا الإجراء غير متاح أثناء العمل باسم العميل.",
+
   // Login
   "Le Bakkal Oriental": "البقال الشرقي",
   "Espace particulier": "حساب الأفراد",

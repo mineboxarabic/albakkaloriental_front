@@ -11,11 +11,13 @@ import {
 } from "lucide-react";
 import { getProMe } from "@/actions/pro-me";
 import { logoutPro } from "@/actions/pro-auth";
-import { COLORS, DISPLAY_FONT } from "@/lib/ui";
+import { DISPLAY_FONT } from "@/lib/ui";
 import { ProContactForm } from "./pro-contact-form";
 import { ProChangePasswordForm } from "./pro-change-password-form";
 import { getTranslator } from "@/lib/server-language";
 import { formatDate, intlLocale } from "@/lib/language";
+
+import { getProSession } from '@/lib/session';
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,7 @@ export default async function ProAccountPage() {
     redirect("/pro/login?next=/pro/account");
   }
   const { user, customer: c } = result;
+  const assisting = Boolean((await getProSession())?.assistanceUserId);
 
   // Authoritative balance computed server-side from unpaid invoices net of
   // avoirs (not re-derived per order, which can't be split for a shared invoice).
@@ -117,13 +120,14 @@ export default async function ProAccountPage() {
                 )}
               </Card>
 
-              <Card title={t("COORDONNÉES")} editableLabel={t("ÉDITABLE")}>
+              <Card title={t("COORDONNÉES")} editableLabel={assisting ? undefined : t("ÉDITABLE")}>
                 <Row icon={<Mail className="h-4 w-4" />} label={t("E-mail de connexion")} value={user.email} ltr />
                 {c.email && <Row label={t("E-mail entreprise")} value={c.email} ltr />}
                 <div className="mt-3">
-                  <ProContactForm
+                  {!assisting && <ProContactForm
                     defaults={{ phone: c.phone, mobilePhone: c.mobilePhone ?? "" }}
-                  />
+                  />}
+                  {assisting && <p className="text-sm text-white">{t("Action indisponible en mode client.")}</p>}
                 </div>
               </Card>
 
@@ -141,7 +145,7 @@ export default async function ProAccountPage() {
               </Card>
 
               <Card title={t("SÉCURITÉ")} full>
-                <ProChangePasswordForm />
+                {assisting ? <p className="text-sm text-white">{t("Action indisponible en mode client.")}</p> : <ProChangePasswordForm />}
               </Card>
             </div>
           </div>
