@@ -30,7 +30,9 @@ export function CartToast({
   return (
     <div
       aria-live="assertive"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 z-[80] flex justify-center px-4"
+      // Pages with a bottom tab bar set --app-bottom-inset so the notice sits above it.
+      style={{ bottom: "calc(1rem + var(--app-bottom-inset, 0px))" }}
     >
       {notice && (
         <div

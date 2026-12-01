@@ -259,6 +259,20 @@ export class MockBackend {
             return sendJSON(200, { invoices: [SHARED_INVOICE] });
           }
 
+          if (path === "/api/v1/b2b/orders" && method === "GET") {
+            if (!this.loggedInPro) {
+              return sendJSON(401, { error: "Authentication required" });
+            }
+            // Order summaries, newest first; their lines come from the detail route below.
+            return sendJSON(200, {
+              orders: [...SHARED_INVOICE.orders].reverse().map((o) => {
+                const summary: Record<string, unknown> = { ...mockOrderDetail(o.id, o.orderNumber, o.totalAmount) };
+                delete summary.items;
+                return { ...summary, createdAt: o.orderDate };
+              }),
+            });
+          }
+
           if (path.startsWith("/api/v1/b2b/orders/")) {
             if (!this.loggedInPro) {
               return sendJSON(401, { error: "Authentication required" });

@@ -330,3 +330,13 @@ html[dir="rtl"] textarea::placeholder {
   cursor: progress;
   transition: opacity 200ms ease-out 120ms;
 }
+
+/* The pro portal's phone tab bar: fixed notices sit above it. */
+.pro-tabbar-offset {
+  --app-bottom-inset: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 64rem) {
+  .pro-tabbar-offset {
+    --app-bottom-inset: 0px;
+  }
+}

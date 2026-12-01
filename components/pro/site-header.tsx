@@ -21,9 +21,12 @@ import {
   LogIn,
   Shield,
   Menu,
+  Search,
   X,
 } from "lucide-react";
 import { useCart } from "@/components/cart-context";
+import { useQuickAdd } from "@/components/pro/quick-add-context";
+import { showsMobileSearchBar } from "@/components/pro/mobile-search-bar";
 import { logoutPro } from "@/actions/pro-auth";
 import { COLORS, DISPLAY_FONT } from "@/lib/ui";
 
@@ -50,7 +53,10 @@ export function ProSiteHeader({
   const { t } = useLanguage();
   const pathname = usePathname();
   const { itemCount } = useCart();
+  const quickAdd = useQuickAdd();
   const [menuOpen, setMenuOpen] = useState(false);
+  // On phones the tab bar carries the cart, and quick add is one tap away.
+  const hasTabBar = Boolean(quickAdd?.enabled);
   const closeMenu = () => setMenuOpen(false);
 
   if (pathname === "/pro/login" || pathname?.startsWith("/pro/login/")) {
@@ -70,7 +76,7 @@ export function ProSiteHeader({
           borderColor: "rgba(255,255,255,0.08)",
         }}
       >
-        <div className="mx-auto flex max-w-[1180px] items-center gap-4 px-4 py-3 md:px-6 lg:gap-8">
+        <div className="mx-auto flex max-w-[1180px] items-center gap-3 px-3 py-1.5 md:gap-4 md:px-6 md:py-3 lg:gap-8">
           {/* Hamburger — mobile only */}
           <button
             type="button"
@@ -92,7 +98,7 @@ export function ProSiteHeader({
               width={80}
               height={80}
               priority
-              className="h-14 w-auto md:h-16"
+              className="h-11 w-auto md:h-16"
               style={{ filter: "brightness(0) invert(1)" }}
             />
             <span
@@ -184,9 +190,20 @@ export function ProSiteHeader({
               <TranslatedText value={"BOUTIQUE"} />{" "}
             </Link>
 
+            {hasTabBar && !showsMobileSearchBar(pathname) && (
+              <button
+                type="button"
+                onClick={quickAdd?.open}
+                aria-label={t("Ajout rapide")}
+                className="grid h-11 w-11 place-items-center rounded-sm text-white/90 hover:bg-white/10 lg:hidden"
+              >
+                <Search className="h-5 w-5" strokeWidth={2} />
+              </button>
+            )}
+
             <Link
               href="/pro/cart"
-              className="relative flex h-10 items-center gap-2 rounded-sm px-2.5 text-[12px] font-semibold tracking-wide transition hover:bg-white/10 sm:px-3"
+              className={`relative h-10 items-center gap-2 rounded-sm px-2.5 text-[12px] font-semibold tracking-wide transition hover:bg-white/10 sm:px-3 ${hasTabBar ? "hidden lg:flex" : "flex"}`}
               style={{ color: "rgba(255,255,255,0.9)" }}
             >
               <ShoppingCart className="h-5 w-5 sm:h-4 sm:w-4" strokeWidth={2} />
