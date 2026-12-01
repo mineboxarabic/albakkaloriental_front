@@ -13,7 +13,8 @@ export interface AssistanceCustomer {
   id: string;
   companyName: string;
   contactName: string;
-  email: string;
+  email: string | null;
+  username?: string;
 }
 
 async function adminToken() {

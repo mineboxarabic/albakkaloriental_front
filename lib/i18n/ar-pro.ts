@@ -1,5 +1,10 @@
 /** Professional (B2B) portal: login, quote cart, orders, invoices, account. */
 export const AR_PRO: Record<string, string> = {
+  "Identifiant ou e-mail": "اسم المستخدم أو البريد الإلكتروني",
+  "Identifiant requis.": "اسم المستخدم مطلوب.",
+  "Identifiant ou mot de passe incorrect.": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+  "Sans e-mail, contactez votre commercial pour réinitialiser votre mot de passe.": "إذا لم يكن لديك بريد إلكتروني، تواصل مع مسؤول المبيعات لإعادة تعيين كلمة المرور.",
+
   "Agir en tant que client": "الدخول باسم عميل",
   "Mode client": "وضع العميل",
   "Vous agissez pour": "أنت تعمل باسم",

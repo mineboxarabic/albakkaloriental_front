@@ -121,7 +121,7 @@ export default async function ProAccountPage() {
               </Card>
 
               <Card title={t("COORDONNÉES")} editableLabel={assisting ? undefined : t("ÉDITABLE")}>
-                <Row icon={<Mail className="h-4 w-4" />} label={t("E-mail de connexion")} value={user.email} ltr />
+                <Row icon={<Mail className="h-4 w-4" />} label={t("Identifiant ou e-mail")} value={user.username ?? user.email ?? ''} ltr />
                 {c.email && <Row label={t("E-mail entreprise")} value={c.email} ltr />}
                 <div className="mt-3">
                   {!assisting && <ProContactForm

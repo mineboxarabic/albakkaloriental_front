@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { jwtVerify, type JWTPayload } from "jose";
+import { isProSessionClaims } from '@/lib/pro-session-claims';
 
 /**
  * Two separate session cookies, one per portal. The cookie NAME identifies the
@@ -27,7 +28,8 @@ export type ProSession = {
   type: "pro";
   userId: string;
   customerId: string | null;
-  email: string;
+  email: string | null;
+  username?: string;
   name: string;
   assistanceUserId?: string;
 };
@@ -54,13 +56,14 @@ function toRetailSession(payload: JWTPayload): RetailSession | null {
 
 function toProSession(payload: JWTPayload): ProSession | null {
   const sub = typeof payload.sub === "string" ? payload.sub : null;
-  if (!sub || typeof payload.email !== "string") return null;
+  if (!sub || !isProSessionClaims(payload)) return null;
   return {
     type: "pro",
     userId: sub,
     customerId: typeof payload.customerId === "string" ? payload.customerId : null,
     ...(typeof payload.assistanceUserId === 'string' ? { assistanceUserId: payload.assistanceUserId } : {}),
-    email: payload.email,
+    email: typeof payload.email === 'string' ? payload.email : null,
+    ...(typeof payload.username === 'string' ? { username: payload.username } : {}),
     name: typeof payload.name === "string" ? payload.name : "",
   };
 }

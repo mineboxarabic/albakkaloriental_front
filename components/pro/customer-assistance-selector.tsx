@@ -48,7 +48,7 @@ export function CustomerAssistanceSelector() {
         {loading ? <p>{t('Chargement...')}</p> : !error && (
           customers.length ? <ul className="divide-y rounded border bg-white">
             {customers.map(customer => <li key={customer.id} className="flex flex-col items-stretch gap-3 p-4 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1 break-words"><strong>{customer.companyName}</strong><p className="text-sm">{customer.contactName}</p><p className="text-sm">{customer.email}</p></div>
+              <div className="min-w-0 flex-1 break-words"><strong>{customer.companyName}</strong><p className="text-sm">{customer.contactName}</p><p className="text-sm">{customer.username ?? customer.email}</p></div>
               <Button className="min-h-11" disabled={pending !== null} onClick={() => select(customer.id)}>{t(pending === customer.id ? 'Chargement...' : 'Ouvrir le portail client')}</Button>
             </li>)}
           </ul> : <p>{t('Aucun compte professionnel disponible.')}</p>

@@ -6,7 +6,7 @@ const backend = 'http://127.0.0.1:3091';
 const screenshotDir = process.env.ASSISTANCE_SCREENSHOTS || 'test-results/customer-assistance-screenshots';
 async function login(page: Page, email = 'admin@assistance.test') {
   await page.goto('/pro/login?next=/pro/act-as-customer');
-  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="identifier"]').fill(email);
   await page.locator('input[name="password"]').fill('Assistance-test-123');
   await page.getByRole('button', { name: /ACCÉDER AU PORTAIL/i }).click();
   await expect(page).not.toHaveURL(/\/login/);
