@@ -17,6 +17,7 @@ import { getCatalogAdmin } from "@/lib/catalog-admin";
 import { AdminCatalogBrowser } from "@/components/admin/admin-catalog-browser";
 import { ProductCard } from "@/components/retail/product-card";
 import { ProProductCard } from "@/components/pro/pro-product-card";
+import { UsualProductsSection } from "@/components/pro/usual-products-section";
 import { CatalogSearchInput } from "@/components/catalog-search-input";
 import { CatalogSortSelect } from "@/components/catalog-sort-select";
 import { SubcategoryChip } from "@/components/browse-cards";
@@ -91,6 +92,20 @@ export async function CatalogBrowser({
     tag: params.tag,
     sort: params.sort,
   });
+  const isPro = audience === "pro";
+  // Signed-in pros search through quick add on phones (bar under the header).
+  const quickAdd = isPro && Boolean(me?.ok);
+  const showUsual =
+    quickAdd &&
+    !params.q &&
+    !params.category &&
+    !params.marque &&
+    !params.tag &&
+    pagination.page === 1;
+  const parentIsActive = (parent: (typeof navigation)[number]) =>
+    params.category === parent.value ||
+    parent.children.some((child) => child.value === params.category);
+  const productCount = `${sorted.length} ${t(sorted.length === 1 ? "produit" : "produits")}`;
   const activeLabel =
     category?.label ||
     params.category ||
@@ -98,26 +113,87 @@ export async function CatalogBrowser({
     t(audience === "pro" ? "Catalogue professionnel" : "Tous les produits");
   return (
     <CatalogTransitionProvider>
-    <main className="mx-auto w-full max-w-[1180px] px-5 py-8 pb-16">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[#171717]">{activeLabel}</h1>
-          <p className="mt-2 text-sm text-[#6B665D]">
-            {sorted.length} {t(sorted.length === 1 ? "produit" : "produits")}
+    <main
+      className={`mx-auto w-full max-w-[1180px] pb-16 ${isPro ? "px-4 py-4 sm:px-5 lg:py-8" : "px-5 py-8"}`}
+    >
+      <header
+        className={`flex flex-wrap items-end justify-between ${isPro ? "mb-4 gap-3 lg:mb-6 lg:gap-4" : "mb-6 gap-4"}`}
+      >
+        <div className="min-w-0">
+          <h1 className={`font-bold text-[#171717] ${quickAdd ? "text-[22px] leading-tight lg:text-3xl" : "text-3xl"}`}>
+            {activeLabel}
+          </h1>
+          <p className={`text-sm text-[#6B665D] ${quickAdd ? "mt-2 hidden lg:block" : "mt-2"}`}>
+            {productCount}
           </p>
         </div>
-        <div className="flex w-full gap-2 sm:w-auto">
-          <CatalogSearchInput className="min-w-0 flex-1 sm:w-64" />
+        <div
+          className={`flex items-center gap-2 ${quickAdd ? "w-full justify-between lg:w-auto lg:justify-start" : "w-full sm:w-auto"}`}
+        >
+          {/* On phones the count shares the sort row, so products start higher. */}
+          {quickAdd && <p className="text-sm text-[#6B665D] lg:hidden">{productCount}</p>}
+          <CatalogSearchInput
+            className={quickAdd ? "hidden min-w-0 lg:block lg:w-64" : "min-w-0 flex-1 sm:w-64"}
+          />
           <CatalogSortSelect />
         </div>
       </header>
+      {quickAdd && params.q && (
+        <CatalogLink
+          href={clearSearchHref}
+          className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-[#3F561F] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#3F561F] lg:hidden"
+        >
+          <span className="truncate">« {params.q} »</span>
+          <span aria-hidden>×</span>
+          <span className="sr-only">{t("Effacer la recherche")}</span>
+        </CatalogLink>
+      )}
+      {isPro && navigation.length > 0 && (
+        <nav
+          aria-label={t("Catégories")}
+          className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:-mx-5 sm:px-5 lg:hidden"
+        >
+          {[
+            {
+              key: "all",
+              href: link(),
+              label: t("Tout"),
+              active: !params.category && !params.marque && !params.tag,
+            },
+            ...navigation.map((parent) => ({
+              key: parent.id,
+              href: link(parent.value),
+              label: parent.label,
+              active: parentIsActive(parent),
+            })),
+          ].map((chip) => (
+            <CatalogLink
+              key={chip.key}
+              href={chip.href}
+              aria-current={chip.active ? "page" : undefined}
+              className="flex h-9 shrink-0 items-center rounded-full border px-3.5 text-[13px]"
+              // Inline, so the global [aria-current] link colour cannot win.
+              style={
+                chip.active
+                  ? { background: "#3F561F", borderColor: "#3F561F", color: "#FFFFFF", fontWeight: 600 }
+                  : { background: "#FFFFFF", borderColor: "#DDD8CC", color: "#171717", fontWeight: 500 }
+              }
+            >
+              {chip.label}
+            </CatalogLink>
+          ))}
+        </nav>
+      )}
       {backendDown && (
         <p role="status" className="mb-5 rounded-lg bg-amber-50 p-4">
           {t("Le catalogue est temporairement indisponible.")}
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-[210px_1fr]">
-        <aside aria-label={t("Catégories")} className="min-w-0">
+        <aside
+          aria-label={t("Catégories")}
+          className={isPro ? "hidden min-w-0 lg:block" : "min-w-0"}
+        >
           <CatalogLink
             href={link()}
             className="mb-3 inline-block text-sm font-semibold text-[#3F561F]"
@@ -178,6 +254,7 @@ export async function CatalogBrowser({
         </aside>
         <CatalogResults className="min-w-0">
         <section aria-label={t("Produits")} className="min-w-0">
+          {showUsual && <UsualProductsSection />}
           {subcategoryShortcuts.length > 0 && (
             <nav
               aria-label={t("Sous-catégories")}

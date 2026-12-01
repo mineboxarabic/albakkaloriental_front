@@ -1,7 +1,8 @@
 "use client";
 
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useCart, type CartSaleUnit } from "@/components/cart-context";
+import type { CartSaleUnit } from "@/components/cart-context";
+import { useSaleUnitLine } from "@/components/pro/use-sale-unit-line";
 import { useLanguage } from "@/components/language-provider";
 import { COLORS, buildUnitLabel } from "@/lib/ui";
 import { formatPriceEUR } from "@/lib/catalog-pricing";
@@ -18,7 +19,6 @@ type Props = {
   availableStock?: number | null;
 };
 
-const MAX_LINE_QTY = 999;
 // Tint for a sale unit that is already in the quote.
 const IN_QUOTE_BG = "rgba(63, 86, 31, 0.07)";
 
@@ -39,7 +39,6 @@ export function ProProductCardActions({
   availableStock,
 }: Props) {
   const { t } = useLanguage();
-  const stock = availableStock ?? null;
 
   return (
     <div
@@ -51,16 +50,14 @@ export function ProProductCardActions({
         label={t("Par carton")}
         price={packPrice}
         emphasis
-        maxQty={stock === null || unitsPerPack <= 0 ? MAX_LINE_QTY : Math.floor(stock / unitsPerPack)}
-        {...{ productId, name, imageUrl, unitsPerPack, baseUnit, isOutOfStock }}
+        {...{ productId, name, imageUrl, unitsPerPack, baseUnit, isOutOfStock, availableStock }}
       />
       {unitPrice !== null && (
         <SaleUnitRow
           saleUnit="UNIT"
           label={t("À l'unité")}
           price={unitPrice}
-          maxQty={stock === null ? MAX_LINE_QTY : stock}
-          {...{ productId, name, imageUrl, unitsPerPack, baseUnit, isOutOfStock }}
+          {...{ productId, name, imageUrl, unitsPerPack, baseUnit, isOutOfStock, availableStock }}
         />
       )}
     </div>
@@ -72,32 +69,32 @@ function SaleUnitRow({
   label,
   price,
   emphasis = false,
-  maxQty,
   productId,
   name,
   imageUrl,
   unitsPerPack,
   baseUnit,
   isOutOfStock,
+  availableStock,
 }: {
   saleUnit: CartSaleUnit;
   label: string;
   price: number;
   emphasis?: boolean;
-  maxQty: number;
   productId: string;
   name: string;
   imageUrl: string | null;
   unitsPerPack: number;
   baseUnit: string;
   isOutOfStock: boolean;
+  availableStock?: number | null;
 }) {
-  const { items, addItem, updateQty } = useCart();
   const { t, language } = useLanguage();
-  const line = items.find((i) => i.productId === productId && i.saleUnit === saleUnit);
-  const qty = line?.quantity ?? 0;
-  const purchasable = price > 0 && !isOutOfStock;
-  const cap = Math.min(MAX_LINE_QTY, Math.max(maxQty, 0));
+  const { line, qty, purchasable, canAdd, add, remove } = useSaleUnitLine(
+    { productId, name, imageUrl, unitsPerPack, isOutOfStock, availableStock },
+    saleUnit,
+    price,
+  );
   const isPack = saleUnit === "PACK";
 
   const addLabel = isPack ? t("Ajouter un carton au devis") : t("Ajouter une unité au devis");
@@ -109,23 +106,14 @@ function SaleUnitRow({
       ? t(qty > 1 ? "unités" : "unité")
       : buildUnitLabel(baseUnit, true, language);
 
-  const add = () => {
-    if (!purchasable || qty >= cap) return;
-    if (line) {
-      void updateQty(line.lineId, qty + 1);
-      return;
-    }
-    void addItem({ productId, name, imageUrl, unitPrice: price, saleUnit, unitsPerPack }, 1);
-  };
-
   const plusButton = (
     <button
       type="button"
       onClick={add}
-      disabled={!purchasable || qty >= cap}
+      disabled={!canAdd}
       aria-label={purchasable ? addLabel : t("En rupture")}
       className="grid h-9 w-8 shrink-0 place-items-center rounded-sm text-white transition-[transform,background-color] active:scale-90 disabled:cursor-not-allowed disabled:active:scale-100 sm:w-9"
-      style={{ background: purchasable && qty < cap ? COLORS.primary : "#A8A39A" }}
+      style={{ background: canAdd ? COLORS.primary : "#A8A39A" }}
     >
       <Plus className="h-4 w-4" strokeWidth={2.6} />
     </button>
@@ -141,7 +129,7 @@ function SaleUnitRow({
       >
         <button
           type="button"
-          onClick={() => void updateQty(line.lineId, qty - 1)}
+          onClick={remove}
           aria-label={lessLabel}
           className="grid h-9 w-8 shrink-0 place-items-center rounded-sm border bg-white transition-transform active:scale-90 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 sm:w-9"
           style={{ borderColor: COLORS.primary, color: COLORS.primary }}
