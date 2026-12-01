@@ -52,6 +52,13 @@ describe("loginPro", () => {
     vi.restoreAllMocks();
   });
 
+  it('accepts a short username and four-character password without email', async () => {
+    backendFetchMock.mockResolvedValueOnce({ token: 'username.token', user: { id: 'u2', email: null, username: 'ab' } });
+    await expect(loginPro(null, makeForm({ identifier: ' AB ', password: '1234' }))).rejects.toThrow('NEXT_REDIRECT');
+    expect(backendFetchMock).toHaveBeenCalledWith('/api/v1/b2b/auth/login', expect.objectContaining({ body: { identifier: 'ab', password: '1234' } }));
+    expect(storeTokenMock).toHaveBeenCalledWith('username.token');
+  });
+
   it("posts email+password, stores token, redirects to /pro/account by default", async () => {
     backendFetchMock.mockResolvedValueOnce({
       token: "b2b.token",

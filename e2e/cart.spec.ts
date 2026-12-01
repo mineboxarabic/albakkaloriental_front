@@ -101,7 +101,7 @@ test.describe("B2B Pro Cart Flow", () => {
   test("B2B user can add high quantity (> 3) of products and update without clamping to 3", async ({ page }) => {
     // 1. Login as a pro user first
     await page.goto("/pro/login");
-    await page.locator('input[name="email"]').fill("pro@example.com");
+    await page.locator('input[name="identifier"]').fill("pro@example.com");
     await page.locator('input[name="password"]').fill("password123");
     await page.getByRole("button", { name: "Accéder au portail" }).click();
 

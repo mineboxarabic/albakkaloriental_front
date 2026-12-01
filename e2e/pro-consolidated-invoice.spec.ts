@@ -21,7 +21,7 @@ test.beforeEach(() => {
 
 test("B2B customer sees one consolidated invoice from each linked order", async ({ page }) => {
   await page.goto("/pro/login");
-  await page.locator('input[name="email"]').fill("pro@example.com");
+  await page.locator('input[name="identifier"]').fill("pro@example.com");
   await page.locator('input[name="password"]').fill("password123");
   await page.getByRole("button", { name: "Accéder au portail" }).click();
   await expect(page).toHaveURL(/\/pro\/(account|products)/);

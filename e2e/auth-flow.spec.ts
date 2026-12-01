@@ -53,7 +53,7 @@ test('retail login persists across reload and logout clears the session', async 
 test('professional protected route resumes after login', async ({ page, context }) => {
   await page.goto('/pro/account');
   await expect(page).toHaveURL(/\/pro\/login\?next=/);
-  await page.locator('input[name="email"]').fill('pro@example.com');
+  await page.locator('input[name="identifier"]').fill('pro@example.com');
   await page.locator('input[name="password"]').fill('password123');
   await page.getByRole('button', { name: 'Accéder au portail', exact: true }).click();
   await expect(page).toHaveURL('/pro/account');

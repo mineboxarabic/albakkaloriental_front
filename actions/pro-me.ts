@@ -9,7 +9,8 @@ import type { ProOrderAttachment } from "@/lib/order-attachments";
 export type ProMe = {
   user: {
     id: string;
-    email: string;
+    email: string | null;
+    username?: string | null;
     name: string | null;
     role: string;
     isActive: boolean;

@@ -6,12 +6,12 @@ import { ApiClientError, backendFetch } from "@/lib/api-client";
 import { clearAllPortalSessions, storeProToken } from "@/lib/session";
 
 const loginSchema = z.object({
-  email: z.string().trim().email("Adresse e-mail invalide."),
+  identifier: z.string().trim().min(1, 'Identifiant requis.').max(254),
   password: z.string().min(1, "Mot de passe requis."),
 });
 
 export type ProLoginState =
-  | { ok: false; error: string; values?: { email?: string } }
+  | { ok: false; error: string; values?: { email?: string; identifier?: string } }
   | null;
 
 function sanitizeRedirect(raw: string | null, fallback: string): string {
@@ -24,8 +24,9 @@ export async function loginPro(
   _prev: ProLoginState,
   formData: FormData,
 ): Promise<ProLoginState> {
+  const legacyEmail = !formData.has('identifier') && formData.has('email');
   const raw = {
-    email: String(formData.get("email") ?? "").toLowerCase().trim(),
+    identifier: String(formData.get('identifier') ?? formData.get('email') ?? '').toLowerCase().trim(),
     password: String(formData.get("password") ?? ""),
   };
   const redirectTo = sanitizeRedirect(
@@ -34,30 +35,30 @@ export async function loginPro(
   );
 
   const parsed = loginSchema.safeParse(raw);
-  if (!parsed.success) {
+  if (!parsed.success || (legacyEmail && !z.string().email().safeParse(raw.identifier).success)) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Identifiants invalides.",
-      values: { email: raw.email },
+      error: !parsed.success ? parsed.error.issues[0]?.message ?? 'Identifiant requis.' : 'Adresse e-mail invalide.',
+      values: { email: raw.identifier, identifier: raw.identifier },
     };
   }
 
   try {
     const result = await backendFetch<{
       token: string;
-      user: { id: string; email: string };
+      user: { id: string; email: string | null; username?: string | null };
     }>("/api/v1/b2b/auth/login", {
       method: "POST",
       auth: "none",
-      body: parsed.data,
+      body: legacyEmail ? { email: parsed.data.identifier, password: parsed.data.password } : parsed.data,
     });
 
     await storeProToken(result.token);
   } catch (error) {
     return {
       ok: false,
-      error: mapLoginError(error),
-      values: { email: raw.email },
+      error: error instanceof ApiClientError && error.status === 401 && !legacyEmail ? 'Identifiant ou mot de passe incorrect.' : mapLoginError(error),
+      values: { email: raw.identifier, identifier: raw.identifier },
     };
   }
 

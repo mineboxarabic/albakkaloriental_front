@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { isProSessionClaims } from '@/lib/pro-session-claims';
 
 const PRO_COOKIE = "b2b_session";
 
@@ -19,7 +20,7 @@ async function readProSession(token: string): Promise<ProSession | null> {
   if (!key) return null;
   try {
     const { payload } = await jwtVerify(token, key);
-    if (typeof payload.sub !== "string" || typeof payload.email !== "string") return null;
+    if (!isProSessionClaims(payload)) return null;
     return { mustChangePassword: payload.mustChangePassword === true };
   } catch {
     return null;

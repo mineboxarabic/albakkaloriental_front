@@ -15,19 +15,19 @@ export function ProLoginForm({ redirectTo }: { redirectTo?: string }) {
     loginPro,
     initial,
   );
-  const emailVal = state && !state.ok ? (state.values?.email ?? "") : "";
+  const emailVal = state && !state.ok ? (state.values?.identifier ?? state.values?.email ?? "") : "";
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
       {redirectTo && <input type="hidden" name="redirectTo" value={redirectTo} />}
       <ProField
-        label={t("Adresse e-mail professionnelle")}
-        name="email"
-        type="email"
+        label={t("Identifiant ou e-mail")}
+        name="identifier"
+        type="text"
         autoComplete="username"
         required
         defaultValue={emailVal}
-        placeholder="contact@entreprise.com"
+        placeholder="ajeco"
       />
       <ProField
         label={t("Mot de passe")}
@@ -44,6 +44,7 @@ export function ProLoginForm({ redirectTo }: { redirectTo?: string }) {
       >
         {t("Mot de passe oublié ?")}
       </Link>
+      <p className="text-sm">{t('Sans e-mail, contactez votre commercial pour réinitialiser votre mot de passe.')}</p>
 
       {state && !state.ok && (
         <div
