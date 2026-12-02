@@ -112,17 +112,13 @@ test.describe("B2B Pro Cart Flow", () => {
     await page.goto("/pro/products/prod-2");
     await expect(page.getByRole("heading", { name: "Produit Pro 2" })).toBeVisible();
 
-    // 3. Increase quantity to 5 (greater than retail limit 3)
-    const plusBtn = page.getByRole("button", { name: "Augmenter la quantité" });
-    for (let i = 0; i < 4; i++) {
-      await plusBtn.click();
+    // 3. Tap + five times: a wholesale cart goes past the retail limit of 3
+    for (let i = 0; i < 5; i++) {
+      await page.getByRole("button", { name: "Ajouter un carton au devis" }).click();
     }
-    // Verify quantity input shows 5
-    await expect(page.getByRole("textbox", { name: "Quantité" })).toHaveValue("5");
-
-    // 4. Click "Ajouter au devis"
-    await page.getByRole("button", { name: "Ajouter au devis" }).click();
-    await expect(page.getByText("Ajouté au panier")).toBeVisible();
+    await expect(page.getByRole("group", { name: "Produit Pro 2" })).toContainText("5");
+    // Taps are sent as one update: let it reach the server before leaving the page.
+    await page.waitForLoadState("networkidle");
 
     // 5. Navigate to pro cart page
     await page.goto("/pro/cart");

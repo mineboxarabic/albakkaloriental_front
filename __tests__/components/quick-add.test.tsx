@@ -113,7 +113,7 @@ describe("Quick add", () => {
     fireEvent.change(within(dialog).getByRole("searchbox"), { target: { value: "barbican" } });
     expect(await within(dialog).findByText("3 résultats")).toBeInTheDocument();
     expect(within(dialog).getByText("RUPTURE")).toBeInTheDocument();
-    expect(within(dialog).getAllByText("31,20 €")).toHaveLength(3);
+    expect(within(dialog).getAllByText("24 × 1,30 = 31,20 €")).toHaveLength(3);
 
     // Same match on every name: the shortest name ranks first.
     fireEvent.click(within(dialog).getAllByRole("button", { name: "Ajouter un carton au devis" })[0]);
@@ -125,20 +125,13 @@ describe("Quick add", () => {
     );
   });
 
-  it("adds single units once 'À l'unité' is chosen", async () => {
+  it("has no carton/unit switch: units are chosen on the product page", async () => {
     renderWithProvider(<OpenButton />);
     fireEvent.click(screen.getByRole("button", { name: "ouvrir" }));
     const dialog = screen.getByRole("dialog");
     await within(dialog).findByText("Vos produits habituels");
-    fireEvent.click(within(dialog).getByRole("button", { name: "À l'unité" }));
-    fireEvent.change(within(dialog).getByRole("searchbox"), { target: { value: "pomme" } });
-    fireEvent.click(await within(dialog).findByRole("button", { name: "Ajouter une unité au devis" }));
-    await waitFor(() =>
-      expect(cartMock.addItem).toHaveBeenCalledWith(
-        expect.objectContaining({ productId: "pomme", saleUnit: "UNIT", unitPrice: 1.3 }),
-        1,
-      ),
-    );
+    expect(within(dialog).queryByRole("button", { name: "À l'unité" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/carton de/i)).not.toBeInTheDocument();
   });
 
   it("says so when nothing matches", async () => {

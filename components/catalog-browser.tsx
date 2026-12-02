@@ -312,7 +312,6 @@ export async function CatalogBrowser({
                     key={product.id}
                     product={product}
                     authenticated={Boolean(me?.ok)}
-                    language={language}
                   />
                 ) : (
                   <ProductCard
