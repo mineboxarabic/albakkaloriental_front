@@ -29,8 +29,8 @@ for (const layout of ["desktop", "mobile"] as const) {
 
       await page.goto("/pro/products/prod-2");
       await expect(page.getByText(/\d+ cartons? disponibles?/i)).toHaveCount(0);
-      await page.getByRole("button", { name: "Augmenter la quantité" }).click();
-      await page.getByRole("button", { name: "Ajouter au devis" }).click();
+      await page.getByRole("button", { name: "Ajouter un carton au devis" }).click();
+      await page.getByRole("button", { name: "Ajouter un carton au devis" }).click();
       await expect.poll(() => backend.proCartItems[0]?.quantity).toBe(2);
 
       await page.goto("/pro/cart");

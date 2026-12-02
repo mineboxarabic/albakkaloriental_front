@@ -41,49 +41,40 @@ function makeProduct(overrides: Partial<ProductCardData> = {}): ProductCardData 
 }
 
 describe("ProProductCard", () => {
-  it("shows separate quick-add buttons for one unit and one carton", async () => {
+  it("shows the piece price, how a carton is made up, and adds a carton with the +", async () => {
     render(<ProProductCard product={makeProduct()} />);
-    expect(screen.getByText("CSC-5")).toBeInTheDocument();
-    expect(screen.queryByText(/connectez-vous/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /ajouter une unité au devis/i }));
-    await waitFor(() => expect(addItemMock).toHaveBeenCalledWith(
-      expect.objectContaining({ productId: "p1", saleUnit: "UNIT", unitPrice: 10 }),
-      1,
-    ));
+    expect(screen.getByText("10,00 €")).toBeInTheDocument();
+    expect(screen.getByText("6 × 10,00 = 60,00 €")).toBeInTheDocument();
+    // Less text: no SKU, no "Carton de 6" label, no per-unit button on the card.
+    expect(screen.queryByText("CSC-5")).not.toBeInTheDocument();
+    expect(screen.queryByText(/carton de/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /ajouter une unité au devis/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /ajouter un carton au devis/i }));
-    await waitFor(() => expect(addItemMock).toHaveBeenLastCalledWith(
+    await waitFor(() => expect(addItemMock).toHaveBeenCalledWith(
       expect.objectContaining({ productId: "p1", saleUnit: "PACK", unitPrice: 60 }),
       1,
     ));
   });
 
-  it("renders the unit price block when the product is sold by pack (unitsPerPack > 1)", () => {
-    render(<ProProductCard product={makeProduct({ unitsPerPack: 6 })} />);
-    // "À L'UNITÉ" (sm+) / "UNITÉ" (mobile) only appear when unit sale is supported.
-    expect(screen.getAllByText(/unit[ée]/i).length).toBeGreaterThan(0);
-  });
-
-  it("omits the unit price block for single-unit products", () => {
+  it("shows no carton line for single-piece products", () => {
     render(<ProProductCard product={makeProduct({ unitsPerPack: 1 })} />);
-    expect(screen.queryByText(/unit[ée]/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/×/)).not.toBeInTheDocument();
   });
 
   it("hides prices and shows the login prompt when unauthenticated", () => {
     render(
       <ProProductCard product={makeProduct()} authenticated={false} />,
     );
-    expect(screen.getByText(/connectez-vous pour voir le prix/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /se connecter/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /connectez-vous pour voir le prix/i })).toHaveAttribute(
       "href",
       "/pro/login",
     );
     expect(screen.queryByRole("button", { name: /ajouter .* au devis/i })).not.toBeInTheDocument();
   });
 
-  it("shows the RUPTURE badge and a disabled CTA when out of stock", () => {
+  it("shows the RUPTURE badge and no add button when out of stock", () => {
     render(<ProProductCard product={makeProduct({ isOutOfStock: true })} />);
     expect(screen.getByText("RUPTURE")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /indisponible/i })).toBeDisabled();
     expect(screen.queryByRole("button", { name: /ajouter .* au devis/i })).not.toBeInTheDocument();
   });
 });
@@ -92,11 +83,8 @@ describe("ProProductCard quote stepper", () => {
   it("turns a sale unit already in the quote into a stepper showing its quantity", () => {
     cartMock.items = [{ lineId: "l1", key: "l1", productId: "p1", saleUnit: "PACK", quantity: 3 }];
     render(<ProProductCard product={makeProduct()} />);
-    const group = screen.getByRole("group", { name: /par carton/i });
+    const group = screen.getByRole("group", { name: "Couscous fin 5kg" });
     expect(group).toHaveTextContent("3");
-    expect(group).toHaveTextContent("cartons");
-    // The unit row is still a plain add button.
-    expect(screen.getByRole("button", { name: /ajouter une unité au devis/i })).toBeEnabled();
   });
 
   it("adds and removes cartons from the stepper without a new line", () => {
@@ -110,7 +98,7 @@ describe("ProProductCard quote stepper", () => {
   });
 
   it("offers removal instead of minus at quantity one", () => {
-    cartMock.items = [{ lineId: "l1", key: "l1", productId: "p1", saleUnit: "UNIT", quantity: 1 }];
+    cartMock.items = [{ lineId: "l1", key: "l1", productId: "p1", saleUnit: "PACK", quantity: 1 }];
     render(<ProProductCard product={makeProduct()} />);
     fireEvent.click(screen.getByRole("button", { name: /retirer du devis/i }));
     expect(cartMock.updateQty).toHaveBeenCalledWith("l1", 0);
@@ -151,10 +139,8 @@ describe("ProProductCard without a price", () => {
   it("shows 'Prix sur demande' instead of 0,00 € and offers no add button", () => {
     render(<ProProductCard product={makeProduct({ effectivePrice: 0, sellingPrice: 0 })} />);
 
-    // Pack and unit rows both say it, and neither offers an add button.
     expect(screen.getAllByText(/prix sur demande/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByRole("button", { name: /ajouter un carton au devis/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /ajouter une unité au devis/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/0,00/)).not.toBeInTheDocument();
   });
 });

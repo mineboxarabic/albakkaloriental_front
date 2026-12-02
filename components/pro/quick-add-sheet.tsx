@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useMemo, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, Loader2, Search, ShoppingCart, X } from "lucide-react";
-import { useCart, type CartSaleUnit } from "@/components/cart-context";
+import { useCart } from "@/components/cart-context";
 import { useLanguage } from "@/components/language-provider";
 import { useQuickAdd } from "@/components/pro/quick-add-context";
 import { QuickAddRow } from "@/components/pro/quick-add-row";
@@ -22,7 +22,6 @@ export function QuickAddSheet() {
   const { t } = useLanguage();
   const { itemCount, total } = useCart();
   const [query, setQuery] = useState("");
-  const [saleUnit, setSaleUnit] = useState<CartSaleUnit>("PACK");
   const deferredQuery = useDeferredValue(query);
 
   const indexState = quickAdd?.indexState;
@@ -119,31 +118,6 @@ export function QuickAddSheet() {
               )}
             </div>
           </div>
-          <div
-            role="group"
-            aria-label={t("Ajouter par")}
-            className="mt-2.5 grid grid-cols-2 gap-1 rounded-lg p-[3px]"
-            style={{ background: "rgba(255,255,255,0.12)" }}
-          >
-            {(["PACK", "UNIT"] as const).map((unit) => {
-              const active = saleUnit === unit;
-              return (
-                <button
-                  key={unit}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSaleUnit(unit)}
-                  className="h-9 rounded-md text-[13px] font-semibold transition-colors"
-                  style={{
-                    background: active ? "#FFFFFF" : "transparent",
-                    color: active ? "#2B3B14" : "#FFFFFF",
-                  }}
-                >
-                  {unit === "PACK" ? t("Par carton") : t("À l'unité")}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-28 pt-3 lg:pb-24">
@@ -200,10 +174,10 @@ export function QuickAddSheet() {
             <div className="divide-y overflow-hidden rounded-xl border bg-white" style={{ borderColor: COLORS.border }}>
               {hasQuery
                 ? results.map((product) => (
-                    <QuickAddRow key={product.id} product={product} saleUnit={saleUnit} showSku />
+                    <QuickAddRow key={product.id} product={product} saleUnit="PACK" showSku />
                   ))
                 : usual.map(({ usual: u, product }) => (
-                    <QuickAddRow key={`${product.id}:${u.saleUnit}`} product={product} saleUnit={saleUnit} />
+                    <QuickAddRow key={`${product.id}:${u.saleUnit}`} product={product} saleUnit={u.saleUnit} />
                   ))}
             </div>
           )}

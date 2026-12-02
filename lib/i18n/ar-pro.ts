@@ -173,6 +173,7 @@ export const AR_PRO: Record<string, string> = {
   "{quantity} disponibles": "{quantity} متوفرة",
   "{quantity} disponible": "{quantity} متوفرة",
   "Par carton": "بالكرتونة",
+  "Stock maximum atteint": "وصلت إلى الحد الأقصى المتوفر",
   "{count} unités / carton": "{count} قطعة / كرتونة",
   "À l'unité": "بالقطعة",
   "Vente au détail": "بيع بالتجزئة",
