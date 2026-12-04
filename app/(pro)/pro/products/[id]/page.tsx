@@ -1,18 +1,14 @@
 import { TranslatedText } from "@/components/translated-text";
 import { getLanguage } from "@/lib/server-language";
-import { translate } from "@/lib/translations";
 import { ProductDescription } from "@/components/product-description";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Package } from "lucide-react";
 import { getProduct, getProducts } from "@/lib/catalog";
 import { getProMe } from "@/actions/pro-me";
 import {
   COLORS,
   DISPLAY_FONT,
-  buildQuantityLabel,
-  buildUnitLabel,
   productImage,
 } from "@/lib/ui";
 import { ProProductCard } from "@/components/pro/pro-product-card";
@@ -40,17 +36,6 @@ export default async function ProProductDetailPage({
   const { id } = await params;
   const product = await getProduct(id, "pro", language);
   if (!product) notFound();
-  const packagingLabel =
-    product.unitsPerPack > 1
-      ? translate("Carton de {quantity}", language, {
-          quantity: buildQuantityLabel(
-            product.unitsPerPack,
-            product.baseUnit,
-            true,
-            language,
-          ),
-        })
-      : buildUnitLabel(product.baseUnit, true, language);
 
   const firstCategory = product.categoryCode || product.category;
   const { products: relatedRaw } = await getProducts({
@@ -137,15 +122,6 @@ export default async function ProProductDetailPage({
               <TranslatedText value={"Réf :"} />{" "}
               <span className="ltr-isolate">{product.sku}</span>
             </span>
-            {packagingLabel && (
-              <>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1">
-                  <Package className="h-3.5 w-3.5" strokeWidth={2} />
-                  {packagingLabel}
-                </span>
-              </>
-            )}
           </div>
 
           <div className="mt-6">
@@ -183,7 +159,6 @@ export default async function ProProductDetailPage({
                 key={p.id}
                 product={p}
                 authenticated={authenticated}
-                language={language}
               />
             ))}
           </div>
